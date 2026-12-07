@@ -1,7 +1,8 @@
 package com.sdl.dxa.modules.ish.controller;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.sdl.dxa.common.ClaimValues;
@@ -98,11 +99,10 @@ public class IshController {
     private Dxa22ContentProvider contentProvider;
 
     //Don't use an @Autowired objectmapper here, we need to change some configuration.
-    private ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES)
+            .build();
 
-    public IshController() {
-        objectMapper.configure(JsonParser.Feature.ALLOW_SINGLE_QUOTES, true);
-    }
 
     /**
      * Get page model using the json format.

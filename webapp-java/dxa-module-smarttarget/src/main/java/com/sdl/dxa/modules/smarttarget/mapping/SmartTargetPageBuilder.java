@@ -264,7 +264,7 @@ public class SmartTargetPageBuilder implements Ordered, PageModelBuilder {
 
     @SneakyThrows(ParseException.class)
     ResultSet executeSmartTargetQuery(SmartTargetPageModel stPageModel, final TcmUri pageUri) throws SmartTargetException {
-        TcmUri publicationUri = new TcmUri(TcmUtils.buildPublicationTcmUri(pageUri.getPublicationId()));
+        TcmUri publicationUri = new TcmUri(TcmUtils.buildPublicationTcmUri(String.valueOf(pageUri.getPublicationId())));
 
         ClaimStore claimStore = AmbientDataContext.getCurrentClaimStore();
         String triggers = AmbientDataHelper.getTriggers(claimStore);

@@ -1,6 +1,6 @@
 package com.sdl.dxa.modules.docs.mashup.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sdl.dxa.modules.docs.mashup.client.TridionDocsPublicContentApiClient;
 import com.sdl.dxa.tridion.mapping.ModelBuilderPipeline;
 import com.sdl.dxa.tridion.pcaclient.ApiClientProvider;

@@ -1,10 +1,5 @@
 package com.sdl.dxa.modules.search.provider.implementation;
 
-import com.amazonaws.auth.AWSCredentials;
-import com.amazonaws.services.cloudsearchdomain.AmazonCloudSearchDomainClient;
-import com.amazonaws.services.cloudsearchdomain.model.Hit;
-import com.amazonaws.services.cloudsearchdomain.model.SearchRequest;
-import com.amazonaws.services.cloudsearchdomain.model.SearchResult;
 import com.sdl.dxa.modules.search.model.SearchItem;
 import com.sdl.dxa.modules.search.model.SearchQuery;
 import com.sdl.webapp.common.api.localization.Localization;
@@ -14,10 +9,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import software.amazon.awssdk.auth.credentials.AwsCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.cloudsearchdomain.CloudSearchDomainClient;
+import software.amazon.awssdk.services.cloudsearchdomain.model.Hit;
+import software.amazon.awssdk.services.cloudsearchdomain.model.SearchRequest;
+import software.amazon.awssdk.services.cloudsearchdomain.model.SearchResponse;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
@@ -56,11 +62,16 @@ public class AwsCloudSearchProvider extends AbstractSearchProvider {
             "  ]\n" +
             "}";
 
-    @Autowired
-    private AWSCredentials awsCredentials;
+    private static final Pattern REGION_IN_HOST = Pattern.compile("\\.([a-z]{2}(?:-[a-z]+)+-\\d)\\.cloudsearch\\.amazonaws\\.com");
 
-    private static void processResults(SearchQuery searchQuery, SearchResult result) {
-        List<Hit> list = result.getHits().getHit();
+    @Autowired
+    private AwsCredentials awsCredentials;
+
+    /** SDK v2 clients are thread-safe and expensive to create, so they are cached per endpoint. */
+    private final Map<String, CloudSearchDomainClient> clients = new ConcurrentHashMap<>();
+
+    private static void processResults(SearchQuery searchQuery, SearchResponse result) {
+        List<Hit> list = result.hits().hit();
         List<SearchItem> items = new ArrayList<>(list.size());
         for (Hit hit : list) {
             items.add(convertToSearchItem(hit));
@@ -68,30 +79,29 @@ public class AwsCloudSearchProvider extends AbstractSearchProvider {
 
         searchQuery.setResults(items);
 
-        searchQuery.setTotal(result.getHits().getFound());
+        searchQuery.setTotal(result.hits().found());
     }
 
     private static SearchRequest buildRequest(SearchQuery searchQuery, Localization localization) {
-        SearchRequest request = new SearchRequest();
-        request.setQuery(searchQuery.getQueryDetails().getQueryText());
-        request.setStart((long) (searchQuery.getStart() - 1));
-        request.setSize((long) searchQuery.getPageSize());
-        request.setFilterQuery("publicationid:'" + localization.getId() + "'");
-        request.setQueryOptions(QUERY_OPTIONS);
-        request.setHighlight(HIGHLIGHT_SETTINGS);
-        return request;
+        return SearchRequest.builder()
+                .query(searchQuery.getQueryDetails().getQueryText())
+                .start((long) (searchQuery.getStart() - 1))
+                .size((long) searchQuery.getPageSize())
+                .filterQuery("publicationid:'" + localization.getId() + "'")
+                .queryOptions(QUERY_OPTIONS)
+                .highlight(HIGHLIGHT_SETTINGS)
+                .build();
     }
 
     private static SearchItem convertToSearchItem(Hit hit) {
         SearchItem item = new SearchItem();
-        String id = hit.getId();
-        Map<String, String> highlights = hit.getHighlights();
+        Map<String, String> highlights = hit.highlights();
 
-        item.setId(id);
+        item.setId(hit.id());
         String summary = highlights.get("summary");
         item.setSummary(isEmpty(summary) ? highlights.get("body") : summary);
         item.setTitle(highlights.get("title"));
-        item.setUrl(hit.getFields().get("url").get(0));
+        item.setUrl(hit.fields().get("url").get(0));
 
         return item;
     }
@@ -102,9 +112,19 @@ public class AwsCloudSearchProvider extends AbstractSearchProvider {
         processResults(searchQuery, getClient(localization).search(request));
     }
 
-    private AmazonCloudSearchDomainClient getClient(Localization localization) {
-        AmazonCloudSearchDomainClient client = new AmazonCloudSearchDomainClient(awsCredentials);
-        client.setEndpoint(getServiceUrl(localization));
-        return client;
+    private CloudSearchDomainClient getClient(Localization localization) {
+        return clients.computeIfAbsent(getServiceUrl(localization), this::createClient);
+    }
+
+    private CloudSearchDomainClient createClient(String endpoint) {
+        var builder = CloudSearchDomainClient.builder()
+                .credentialsProvider(StaticCredentialsProvider.create(awsCredentials))
+                .endpointOverride(URI.create(endpoint));
+        // SDK v2 needs a signing region; CloudSearch domain endpoints embed it in the host name.
+        Matcher matcher = REGION_IN_HOST.matcher(endpoint);
+        if (matcher.find()) {
+            builder.region(Region.of(matcher.group(1)));
+        }
+        return builder.build();
     }
 }

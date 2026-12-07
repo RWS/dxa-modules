@@ -1,6 +1,6 @@
 package com.sdl.dxa.modules.search;
 
-import com.amazonaws.auth.BasicAWSCredentials;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import com.sdl.dxa.modules.search.model.SearchBox;
 import com.sdl.dxa.modules.search.model.SearchItem;
 import com.sdl.dxa.modules.search.model.SearchQuery;
@@ -44,8 +44,8 @@ public class SearchModuleInitializer {
         private String secretAccessKey;
 
         @Bean
-        public BasicAWSCredentials awsCredentials() {
-            return new BasicAWSCredentials(accessKeyId, secretAccessKey);
+        public AwsBasicCredentials awsCredentials() {
+            return AwsBasicCredentials.create(accessKeyId, secretAccessKey);
         }
     }
 

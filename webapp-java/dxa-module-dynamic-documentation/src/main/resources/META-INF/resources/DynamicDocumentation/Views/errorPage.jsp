@@ -16,7 +16,7 @@
 <body>
 <div id="main-view-target"></div>
 <script type="text/javascript">
-    window.SdlDitaDeliveryError = { message: "${requestScope['javax.servlet.error.message']}", statusCode: 404 };
+    window.SdlDitaDeliveryError = { message: "${requestScope['jakarta.servlet.error.message']}", statusCode: 404 };
 </script>
 <script type="text/javascript" src="https://unpkg.com/react@15.3.2/dist/react.min.js"></script>
 <script type="text/javascript" src="https://unpkg.com/react-dom@15.3.2/dist/react-dom.min.js"></script>
