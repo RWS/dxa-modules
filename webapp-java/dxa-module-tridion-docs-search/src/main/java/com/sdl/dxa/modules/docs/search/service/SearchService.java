@@ -1,7 +1,7 @@
 package com.sdl.dxa.modules.docs.search.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectReader;
 import com.sdl.delivery.iq.query.api.Criteria;
 import com.sdl.delivery.iq.query.api.QueryException;
 import com.sdl.delivery.iq.query.client.DefaultSearcher;

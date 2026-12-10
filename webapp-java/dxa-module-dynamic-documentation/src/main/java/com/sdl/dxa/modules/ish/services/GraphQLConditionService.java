@@ -1,6 +1,6 @@
 package com.sdl.dxa.modules.ish.services;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sdl.dxa.modules.ish.exception.IshServiceException;
 import com.sdl.dxa.tridion.pcaclient.ApiClientProvider;
 import com.sdl.dxa.tridion.pcaclient.GraphQLUtils;

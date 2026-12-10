@@ -1,13 +1,9 @@
 package com.sdl.dxa.modules.model.dataconversion;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sdl.dxa.caching.NoOutputCache;
-import com.sdl.webapp.common.api.mapping.semantic.annotations.SemanticEntity;
-import com.sdl.webapp.common.api.mapping.semantic.annotations.SemanticProperty;
 import com.sdl.webapp.common.api.model.entity.AbstractEntityModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -30,7 +26,6 @@ import static org.skyscreamer.jsonassert.JSONCompare.compareJSON;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @RequestMapping
-@Slf4j
 @NoOutputCache
 public class DataConverterModel extends AbstractEntityModel {
 

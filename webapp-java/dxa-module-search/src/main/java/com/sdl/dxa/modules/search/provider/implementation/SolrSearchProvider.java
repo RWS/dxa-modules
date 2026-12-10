@@ -4,9 +4,9 @@ import com.sdl.dxa.modules.search.model.SearchItem;
 import com.sdl.dxa.modules.search.model.SearchQuery;
 import com.sdl.webapp.common.api.localization.Localization;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrQuery;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.HttpSolrClient;
+import org.apache.solr.client.solrj.impl.HttpJdkSolrClient;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +60,7 @@ public class SolrSearchProvider extends AbstractSearchProvider {
     }
 
     private static SolrClient getClient(Localization localization) {
-        return new HttpSolrClient(getServiceUrl(localization));
+        return new HttpJdkSolrClient.Builder(getServiceUrl(localization)).build();
     }
 
     @Override
@@ -69,7 +69,9 @@ public class SolrSearchProvider extends AbstractSearchProvider {
 
         QueryResponse response;
         try {
-            response = getClient(localization).query(query);
+            try (SolrClient client = getClient(localization)) {
+                response = client.query(query);
+            }
         } catch (SolrServerException | IOException e) {
             LOG.error("Something went wrong during querying SOLR instance, so no results", e);
             return;

@@ -75,12 +75,12 @@ public class ErrorController {
 
     private int getErrorCode(HttpServletRequest httpRequest) {
         return (Integer) httpRequest
-                .getAttribute("javax.servlet.error.status_code");
+                .getAttribute("jakarta.servlet.error.status_code");
     }
 
     private String getExceptionMessage(HttpServletRequest httpRequest) {
         Exception ex = (Exception) httpRequest
-                .getAttribute("javax.servlet.error.exception");
+                .getAttribute("jakarta.servlet.error.exception");
         if (ex != null) {
             return ex.getMessage();
         }

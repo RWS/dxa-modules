@@ -103,7 +103,7 @@ public class SearchServiceTest {
                 "}";
 
         SearchParameters result = service.parseParameters(parameters);
-        assertEquals(PUBLICATION_ID, result.getPublicationId());
+        assertEquals(PUBLICATION_ID.intValue(), result.getPublicationId());
         assertEquals(LANGUAGE, result.getLanguage());
         assertEquals(SEARCH_QUERY, result.getSearchQuery());
         assertEquals(START_INDEX, result.getStartIndex());

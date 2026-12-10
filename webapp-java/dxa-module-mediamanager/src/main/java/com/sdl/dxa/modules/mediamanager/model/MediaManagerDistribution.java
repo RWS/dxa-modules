@@ -56,11 +56,11 @@ public class MediaManagerDistribution extends EclItem {
             return Objects.toString(externalMetadata.get("GlobalId"));
         }
 
-        return UriComponentsBuilder.fromHttpUrl(getUrl()).build().getQueryParams().getFirst("o");
+        return UriComponentsBuilder.fromUriString(getUrl()).build().getQueryParams().getFirst("o");
     }
 
     public String getDistributionJsonUrl() {
-        return UriComponentsBuilder.fromHttpUrl(getUrl())
+        return UriComponentsBuilder.fromUriString(getUrl())
                 .replacePath("/json/")
                 .replaceQuery("")
                 .path(getGlobalId())
@@ -68,7 +68,7 @@ public class MediaManagerDistribution extends EclItem {
     }
 
     public String getEmbedScriptUrl() {
-        return UriComponentsBuilder.fromHttpUrl(getUrl()).pathSegment("embed").build().encode().toString();
+        return UriComponentsBuilder.fromUriString(getUrl()).pathSegment("embed").build().encode().toString();
     }
 
     public String getTitle() {

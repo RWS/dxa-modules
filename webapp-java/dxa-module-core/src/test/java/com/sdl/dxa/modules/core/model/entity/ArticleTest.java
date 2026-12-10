@@ -1,6 +1,6 @@
 package com.sdl.dxa.modules.core.model.entity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sdl.dxa.DxaSpringInitialization;
 import com.sdl.webapp.common.api.formatters.support.FeedItem;
 import com.sdl.webapp.common.api.localization.Localization;

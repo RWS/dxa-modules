@@ -1,6 +1,6 @@
 package com.sdl.dxa.modules.ish.services;
 
-import com.sdl.webapp.common.impl.localization.DocsLocalization;;
+import com.sdl.webapp.common.impl.localization.DocsLocalization;
 import com.sdl.dxa.modules.ish.exception.IshServiceException;
 import com.sdl.dxa.modules.ish.model.Publication;
 import com.sdl.web.api.meta.WebPublicationMetaFactory;

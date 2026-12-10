@@ -1,6 +1,6 @@
 package com.sdl.dxa.modules.smarttarget.model.entity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sdl.dxa.DxaSpringInitialization;
 import com.sdl.dxa.modules.smarttarget.markup.TrackingMarkupDecorator;
 import com.sdl.webapp.common.util.ApplicationContextHolder;
